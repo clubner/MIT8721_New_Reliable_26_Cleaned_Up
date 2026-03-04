@@ -19,6 +19,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
 import edu.wpi.first.math.kinematics.DifferentialDriveOdometry;
 import edu.wpi.first.math.kinematics.DifferentialDriveWheelSpeeds;
+import edu.wpi.first.math.kinematics.DifferentialDriveWheelPositions;
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -160,17 +161,32 @@ public class Drivetrain extends SubsystemBase {
     drive.arcadeDrive(xSpeed, zRotation);
   }
 
-  //Method for driving with relative speeds
-  public void driveRobotRelativeSpeeds(ChassisSpeeds speeds) {
-    wheel_speeds = kinematics.toWheelSpeeds(speeds);
-    leftLeader.set(wheel_speeds.leftMetersPerSecond);
-    rightLeader.set(wheel_speeds.rightMetersPerSecond);
-  }
-  //======Requirements for path planner==============
-  //Setter for starting pose
+  
+  //============Requirements for path planner==============
+  //Setter for starting pose - zeroes out everything
+  //==To do==
   public void resetPose(Pose2d pose) {
-    odometry.resetPose(new Pose2d(STARTING_X_DISTANCE, STARTING_Y_DISTANCE, new Rotation2d()));
+    //Might need to update odometry
+    odometry.resetPosition(pidgeotto.getRotation2d(), new DifferentialDriveWheelPositions(leftEncoder.getPosition(), rightEncoder.getPosition()), pose);
+    
+  
   }
+
+  /*
+   * Example for swerve - base differential off this
+   *  public void resetOdometry(Pose2d pose) {
+    odometry.resetPosition(
+      pidgeotto.getRotation2d(),
+      new SwerveModulePosition[] {
+        frontLeftModule.getPosition(),
+        frontRightModule.getPosition(),
+        backLeftModule.getPosition(),
+        backRightModule.getPosition()
+      },
+      pose);
+   */
+
+
   //Getter for pose
   public Pose2d getPose() {
     return odometry.update(pidgeotto.getRotation2d(), leftEncoder.getPosition(), rightEncoder.getPosition());
@@ -180,6 +196,12 @@ public class Drivetrain extends SubsystemBase {
     vx = kinematics.toChassisSpeeds(wheel_speeds).vxMetersPerSecond;
     chassisSpeeds = new ChassisSpeeds(vx, vy, angularVelocity);
     return chassisSpeeds;
+  }
+  //Method for driving with relative speeds
+  public void driveRobotRelativeSpeeds(ChassisSpeeds speeds) {
+    wheel_speeds = kinematics.toWheelSpeeds(speeds);
+    leftLeader.set(wheel_speeds.leftMetersPerSecond);
+    rightLeader.set(wheel_speeds.rightMetersPerSecond);
   }
 
 }

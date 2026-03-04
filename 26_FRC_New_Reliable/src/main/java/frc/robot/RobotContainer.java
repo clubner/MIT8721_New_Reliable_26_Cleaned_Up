@@ -32,8 +32,8 @@ import frc.robot.subsystems.Fuel;
  */
 public class RobotContainer {
   // The robot's subsystems
-  private final Drivetrain driveSubsystem = new Drivetrain();
-  private final Fuel fuelSubsystem = new Fuel();
+  private final Drivetrain driveSubsystem;;
+  private final Fuel fuelSubsystem;
 
   // The driver's controller
   private final CommandXboxController driverController = new CommandXboxController(
@@ -45,15 +45,18 @@ public class RobotContainer {
 
   // The autonomous chooser
   private final SendableChooser<Command> autoChooser = AutoBuilder.buildAutoChooser();
-
+  
 
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
-    //Register named commands here
+    driveSubsystem = new Drivetrain();
+    fuelSubsystem = new Fuel();
     
+    //Register named commands here
+    NamedCommands.registerCommand("intake", new Intake(fuelSubsystem));
     
     SmartDashboard.putData("Auto Chooser", autoChooser);
     configureBindings();
